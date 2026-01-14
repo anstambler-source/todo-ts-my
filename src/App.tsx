@@ -1,30 +1,43 @@
 import './App.css'
-import {useState} from "react";
+import {useCallback, useState} from "react";
 import Task from "./components/Task.tsx";
 
+interface TaskType {
+    id: number;
+    text: string;
+}
+
 const App = () => {
-    const [tasks, setTasks] = useState<string[]>([]);
+    const [tasks, setTasks] = useState<TaskType[]>([]);
 
-    const deleteTask = (index: number) => {
-        const newTasks = [...tasks];
-        newTasks.splice(index, 1);
-        setTasks(newTasks);
-    }
+    console.log('App rendered')
 
-    const editTask = (index: number, text: string) => {
-        const newTasks = [...tasks];
-        newTasks[index] = text;
-        setTasks(newTasks);
-    }
+    const deleteTask = useCallback((id: number) => {
+        setTasks(prev => prev.filter(t => t.id !== id))
+    }, [])
+
+    const editTask = useCallback((id: number, text: string) => {
+        setTasks(prev => prev.map(t => t.id === id ? {...t, text} : t))
+    }, [])
 
     const addTask = () => {
-        setTasks([...tasks, 'New task']);
+        setTasks(prev => [
+            ...prev,
+            {id: Date.now(), text: 'New task'}
+        ])
     }
 
     return (
         <div className={'field'}>
             <button onClick={addTask} className={'btn new'}>Add task</button>
-            {tasks.map((t, i) => <Task key={i + 1} index={i} remove={deleteTask} edit={editTask}>{t}</Task>)}
+            {tasks.map((t) =>
+                <Task
+                    key={t.id}
+                    id={t.id}
+                    text={t.text}
+                    remove={deleteTask}
+                    edit={editTask}
+                />)}
         </div>
     )
 }

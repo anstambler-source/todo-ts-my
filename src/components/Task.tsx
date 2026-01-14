@@ -1,40 +1,42 @@
-import {useRef, useState} from "react";
+import {memo, useRef, useState} from "react";
 
 interface Props {
-    children: string;
-    index: number;
-    remove: (index: number) => void;
-    edit: (index: number, text: string) => void;
+    text: string;
+    id: number;
+    remove: (id: number) => void;
+    edit: (id: number, text: string) => void;
 }
 
-const Task = ({children, index, remove, edit}: Props) => {
+const Task = ({text, id, remove, edit}: Props) => {
     const [isEditing, setIsEditing] = useState(false);
     const textId = useRef<HTMLTextAreaElement>(null);
+
+    console.log(`Task rendered: ${text}, id: ${id}`);
 
     const handlClickEdit = () => {
         setIsEditing(true);
     }
 
     const handlClickRemove = () => {
-        remove(index);
+        remove(id);
     }
 
     const handleClickSave = () => {
-        edit(index, textId.current!.value); // '!' kogda mi uverenni 4to zde budet ne null
+        edit(id, textId.current!.value);
         setIsEditing(false);
     }
 
     if (isEditing) {
         return (
             <div className={'box'}>
-                <textarea ref={textId} defaultValue={children}></textarea>
+                <textarea ref={textId} defaultValue={text}></textarea>
                 <button onClick={handleClickSave} className={'btn success'}>Save</button>
             </div>
         )
     } else {
         return (
             <div className={'box'}>
-                <div>{children}</div>
+                <div>{text}</div>
                 <button onClick={handlClickEdit} className={'btn light'}>Edit</button>
                 <button onClick={handlClickRemove} className={'btn red'}>Remove</button>
             </div>
@@ -42,4 +44,4 @@ const Task = ({children, index, remove, edit}: Props) => {
     }
 }
 
-export default Task
+export default memo(Task)
